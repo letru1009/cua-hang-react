@@ -5,7 +5,6 @@ import Header from "./components/Header";
 import HeroBanner from "./components/HeroBanner";
 import CategoryList from "./components/CategoryList";
 import ProductCard from "./components/ProductCard";
-
 import productsData from "./data/products";
 
 function App() {
@@ -13,25 +12,32 @@ function App() {
   const [cartItems, setCartItems] = useState([]);
   const [message, setMessage] = useState("");
 
-  // Lọc sản phẩm
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [orderSuccess, setOrderSuccess] = useState(false);
+  const [orderCode, setOrderCode] = useState("");
+
+  const [customer, setCustomer] = useState({
+    name: "",
+    phone: "",
+    address: "",
+    paymentMethod: "cod",
+  });
+
   const filteredProducts = productsData.filter((product) =>
     product.title.toLowerCase().includes(keyword.toLowerCase())
   );
 
-  // Tổng số lượng sản phẩm trong giỏ
   const cartCount = cartItems.reduce(
     (total, item) => total + item.quantity,
     0
   );
 
-  // Định dạng tiền Việt Nam
   const formatPrice = (price) =>
     new Intl.NumberFormat("vi-VN", {
       style: "currency",
       currency: "VND",
     }).format(price);
 
-  // Thêm sản phẩm vào giỏ
   const handleAddToCart = (product) => {
     setCartItems((previousItems) => {
       const existingItem = previousItems.find(
@@ -50,16 +56,11 @@ function App() {
     });
 
     setMessage(`Đã thêm "${product.title}" vào giỏ hàng!`);
-
-    setTimeout(() => {
-      setMessage("");
-    }, 2500);
   };
 
-  // Tăng số lượng
   const increaseQuantity = (id) => {
-    setCartItems((previousItems) =>
-      previousItems.map((item) =>
+    setCartItems((items) =>
+      items.map((item) =>
         item.id === id
           ? { ...item, quantity: item.quantity + 1 }
           : item
@@ -67,10 +68,9 @@ function App() {
     );
   };
 
-  // Giảm số lượng
   const decreaseQuantity = (id) => {
-    setCartItems((previousItems) =>
-      previousItems
+    setCartItems((items) =>
+      items
         .map((item) =>
           item.id === id
             ? { ...item, quantity: item.quantity - 1 }
@@ -80,23 +80,64 @@ function App() {
     );
   };
 
-  // Xóa một sản phẩm
   const removeFromCart = (id) => {
-    setCartItems((previousItems) =>
-      previousItems.filter((item) => item.id !== id)
+    setCartItems((items) =>
+      items.filter((item) => item.id !== id)
     );
   };
 
-  // Xóa toàn bộ giỏ hàng
-  const clearCart = () => {
-    setCartItems([]);
-  };
-
-  // Tính tổng tiền
   const totalPrice = cartItems.reduce(
     (total, item) => total + item.price * item.quantity,
     0
   );
+
+  const handleCheckout = () => {
+    if (cartItems.length === 0) {
+      setMessage("Giỏ hàng đang trống!");
+      return;
+    }
+
+    setCustomer({
+      name: "",
+      phone: "",
+      address: "",
+      paymentMethod: "cod",
+    });
+
+    setOrderSuccess(false);
+    setIsCheckoutOpen(true);
+  };
+
+  const handleCustomerChange = (event) => {
+    const { name, value } = event.target;
+
+    setCustomer((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+  };
+
+  const handlePlaceOrder = (event) => {
+    event.preventDefault();
+
+    if (cartItems.length === 0) {
+      setIsCheckoutOpen(false);
+      return;
+    }
+
+    const newOrderCode =
+      "HC" + Date.now().toString().slice(-8);
+
+    setOrderCode(newOrderCode);
+    setOrderSuccess(true);
+    setCartItems([]);
+    setMessage("");
+  };
+
+  const closeCheckout = () => {
+    setIsCheckoutOpen(false);
+    setOrderSuccess(false);
+  };
 
   return (
     <div className="app">
@@ -109,41 +150,183 @@ function App() {
         decreaseQuantity={decreaseQuantity}
         removeFromCart={removeFromCart}
         totalPrice={totalPrice}
+        onCheckout={handleCheckout}
       />
 
       <HeroBanner />
 
       <CategoryList />
 
-      {/* DANH SÁCH SẢN PHẨM */}
       <main className="container" id="products">
         <h2>Sản phẩm nổi bật</h2>
 
-        <p className="product-result">
-          Tìm thấy {filteredProducts.length} sản phẩm
-        </p>
-
-        <div className="grid">
-          {filteredProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onAddToCart={handleAddToCart}
-            />
-          ))}
-        </div>
-
-        {filteredProducts.length === 0 && (
-          <p className="empty-message">
-            Không tìm thấy sản phẩm phù hợp.
+        {message && (
+          <p role="status" style={{ color: "#268044" }}>
+            {message}
           </p>
         )}
+
+        <div className="grid">
+          {filteredProducts.length > 0 ? (
+            filteredProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onAddToCart={handleAddToCart}
+              />
+            ))
+          ) : (
+            <p>Không tìm thấy sản phẩm phù hợp.</p>
+          )}
+        </div>
       </main>
 
-      {/* THÔNG BÁO */}
-      {message && (
-        <div className="cart-message">
-          {message}
+      {isCheckoutOpen && (
+        <div className="checkout-overlay">
+          <div
+            className="checkout-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="checkout-title"
+          >
+            {orderSuccess ? (
+              <div className="checkout-success">
+                <div className="checkout-success-icon">
+                  ✓
+                </div>
+
+                <h2>Đặt hàng thành công!</h2>
+
+                <p>
+                  Cảm ơn bạn đã mua sắm tại HairCare.vn.
+                </p>
+
+                <p>
+                  Mã đơn hàng:
+                  <strong> {orderCode}</strong>
+                </p>
+
+                <p>
+                  Chúng tôi đã ghi nhận thông tin đơn hàng
+                  của bạn.
+                </p>
+
+                <button
+                  type="button"
+                  className="checkout-submit"
+                  onClick={closeCheckout}
+                >
+                  Tiếp tục mua sắm
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="checkout-heading">
+                  <h2 id="checkout-title">
+                    Thông tin thanh toán
+                  </h2>
+
+                  <button
+                    type="button"
+                    onClick={closeCheckout}
+                    aria-label="Đóng thanh toán"
+                  >
+                    ×
+                  </button>
+                </div>
+
+                <form onSubmit={handlePlaceOrder}>
+                  <label htmlFor="customer-name">
+                    Họ và tên
+                  </label>
+
+                  <input
+                    id="customer-name"
+                    type="text"
+                    name="name"
+                    value={customer.name}
+                    onChange={handleCustomerChange}
+                    placeholder="Nhập họ và tên"
+                    required
+                  />
+
+                  <label htmlFor="customer-phone">
+                    Số điện thoại
+                  </label>
+
+                  <input
+                    id="customer-phone"
+                    type="tel"
+                    name="phone"
+                    value={customer.phone}
+                    onChange={handleCustomerChange}
+                    placeholder="Nhập số điện thoại"
+                    pattern="[0-9]{10,11}"
+                    title="Vui lòng nhập số điện thoại gồm 10 đến 11 chữ số"
+                    required
+                  />
+
+                  <label htmlFor="customer-address">
+                    Địa chỉ nhận hàng
+                  </label>
+
+                  <textarea
+                    id="customer-address"
+                    name="address"
+                    value={customer.address}
+                    onChange={handleCustomerChange}
+                    placeholder="Nhập địa chỉ nhận hàng"
+                    rows="3"
+                    required
+                  />
+
+                  <p>
+                    <strong>Phương thức thanh toán</strong>
+                  </p>
+
+                  <label className="checkout-option">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value="cod"
+                      checked={customer.paymentMethod === "cod"}
+                      onChange={handleCustomerChange}
+                    />
+                    Thanh toán khi nhận hàng (COD)
+                  </label>
+
+                  <label className="checkout-option">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value="bank"
+                      checked={customer.paymentMethod === "bank"}
+                      onChange={handleCustomerChange}
+                    />
+                    Chuyển khoản ngân hàng (mô phỏng)
+                  </label>
+
+                  <div className="checkout-total">
+                    <span>Tổng thanh toán:</span>
+                    <strong>{formatPrice(totalPrice)}</strong>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="checkout-submit"
+                  >
+                    Xác nhận đặt hàng
+                  </button>
+
+                  <p className="checkout-note">
+                    Đây là chức năng thanh toán mô phỏng.
+                    Website chưa kết nối ngân hàng hoặc cổng
+                    thanh toán trực tuyến.
+                  </p>
+                </form>
+              </>
+            )}
+          </div>
         </div>
       )}
     </div>

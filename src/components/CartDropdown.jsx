@@ -7,6 +7,7 @@ function CartDropdown({
   totalPrice,
   cartCount,
   onClose,
+  onCheckout,
 }) {
   const formatPrice = (price) =>
     new Intl.NumberFormat("vi-VN", {
@@ -20,6 +21,7 @@ function CartDropdown({
         <h3>Giỏ hàng của bạn ({cartCount})</h3>
 
         <button
+          type="button"
           className="cart-close-button"
           onClick={onClose}
           aria-label="Đóng giỏ hàng"
@@ -33,7 +35,7 @@ function CartDropdown({
           <span>🛒</span>
           <p>Giỏ hàng của bạn đang trống.</p>
 
-          <button onClick={onClose}>
+          <button type="button" onClick={onClose}>
             Tiếp tục mua sắm
           </button>
         </div>
@@ -42,10 +44,7 @@ function CartDropdown({
           <div className="cart-dropdown-list">
             {cartItems.map((item) => (
               <div className="cart-dropdown-item" key={item.id}>
-                <img
-                  src={item.image}
-                  alt={item.title}
-                />
+                <img src={item.image} alt={item.title} />
 
                 <div className="cart-dropdown-info">
                   <h4>{item.title}</h4>
@@ -56,15 +55,17 @@ function CartDropdown({
 
                   <div className="cart-dropdown-actions">
                     <button
+                      type="button"
                       onClick={() => decreaseQuantity(item.id)}
                       aria-label="Giảm số lượng"
                     >
-                      -
+                      −
                     </button>
 
                     <span>{item.quantity}</span>
 
                     <button
+                      type="button"
                       onClick={() => increaseQuantity(item.id)}
                       aria-label="Tăng số lượng"
                     >
@@ -72,6 +73,7 @@ function CartDropdown({
                     </button>
 
                     <button
+                      type="button"
                       className="cart-dropdown-remove"
                       onClick={() => removeFromCart(item.id)}
                     >
@@ -94,17 +96,15 @@ function CartDropdown({
             </div>
 
             <button
+              type="button"
               className="cart-dropdown-checkout"
-              onClick={() =>
-                alert(
-                  "Chức năng thanh toán sẽ được phát triển ở bước tiếp theo!"
-                )
-              }
+              onClick={onCheckout}
             >
               Tiến hành thanh toán
             </button>
 
             <button
+              type="button"
               className="cart-dropdown-continue"
               onClick={onClose}
             >

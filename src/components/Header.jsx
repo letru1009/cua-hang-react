@@ -11,6 +11,7 @@ function Header({
   decreaseQuantity,
   removeFromCart,
   totalPrice = 0,
+  onCheckout,
 }) {
   const [isCartOpen, setIsCartOpen] = useState(false);
 
@@ -22,34 +23,37 @@ function Header({
     setIsCartOpen(false);
   };
 
+  const handleCheckout = () => {
+    closeCart();
+
+    if (onCheckout) {
+      onCheckout();
+    }
+  };
+
   return (
     <header className="header">
       <div className="header-container">
-
-        {/* LOGO */}
         <a href="/" className="logo">
           <span>🌿</span> HairCare.vn
         </a>
 
-        {/* MENU */}
         <nav className="header-nav">
           <a href="/">Trang chủ</a>
           <a href="#categories">Danh mục</a>
           <a href="#products">Sản phẩm</a>
         </nav>
 
-        {/* TÌM KIẾM */}
         <div className="header-search">
           <input
             className="search-input"
             type="text"
             placeholder="Tìm kiếm sản phẩm..."
             value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
+            onChange={(event) => setKeyword(event.target.value)}
           />
         </div>
 
-        {/* GIỎ HÀNG */}
         <div className="cart-wrapper">
           <button
             type="button"
@@ -69,10 +73,10 @@ function Header({
               totalPrice={totalPrice}
               cartCount={cartCount}
               onClose={closeCart}
+              onCheckout={handleCheckout}
             />
           )}
         </div>
-
       </div>
     </header>
   );
