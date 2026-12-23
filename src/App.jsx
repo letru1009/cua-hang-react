@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import Header from "./components/Header";
 import HeroBanner from "./components/HeroBanner";
@@ -10,8 +9,20 @@ import productsData from "./data/products";
 
 function App() {
   const [keyword, setKeyword] = useState("");
-  const [cartItems, setCartItems] = useState([]);
+  const [cartItems, setCartItems] = useState(() => {
+    try {
+      const saved = localStorage.getItem("cart");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
   const [message, setMessage] = useState("");
+
+  // Lưu giỏ hàng mỗi khi thay đổi
+  useEffect(() => {
+    localStorage.setItem("cart", JSON.stringify(cartItems));
+  }, [cartItems]);
 
   // Lọc sản phẩm
   const filteredProducts = productsData.filter((product) =>
