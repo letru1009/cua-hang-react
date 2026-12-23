@@ -1,4 +1,3 @@
-
 function HeroBanner() {
   const handleExplore = () => {
     document.getElementById("products")?.scrollIntoView({
@@ -39,11 +38,11 @@ function HeroBanner() {
       </div>
 
       <div className="hero-image">
-  <img
-    src="public/images/dầu gội.jpg"
-    alt="dầu gội"
-  />
-</div>
+        <img
+          src="/images/dau-goi.jpg"
+          alt="Sản phẩm dầu gội"
+        />
+      </div>
     </section>
   );
 }

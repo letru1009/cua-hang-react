@@ -1,4 +1,3 @@
-
 const categories = [
   {
     id: 1,
@@ -49,7 +48,9 @@ function CategoryList() {
     <section className="category-section" id="categories">
       <div className="section-heading">
         <span>KHÁM PHÁ HAIRCARE.VN</span>
+
         <h2>Danh mục sản phẩm</h2>
+
         <p>
           Lựa chọn sản phẩm phù hợp với mái tóc của bạn.
         </p>
@@ -63,15 +64,17 @@ function CategoryList() {
                 src={category.image}
                 alt={category.name}
                 loading="lazy"
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
+                onError={(event) => {
+                  event.currentTarget.style.display = "none";
                 }}
               />
             </div>
 
             <div className="category-info">
               <h3>{category.name}</h3>
+
               <p>{category.description}</p>
+
               <span>Khám phá →</span>
             </div>
           </div>
