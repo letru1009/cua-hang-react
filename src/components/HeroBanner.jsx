@@ -38,11 +38,11 @@ function HeroBanner() {
       </div>
 
       <div className="hero-image">
-        <img
-          src="/images/dau-goi.jpg"
-          alt="Sản phẩm dầu gội"
-        />
-      </div>
+  <img
+    src="/images/dau-goi.jpg"
+    alt="Sản phẩm dầu gội"
+  />
+</div>
     </section>
   );
 }
