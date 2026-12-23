@@ -1,42 +1,151 @@
-import { useState, useEffect } from "react";
+
+import { useState } from "react";
+
+import Header from "./components/Header";
+import HeroBanner from "./components/HeroBanner";
+import CategoryList from "./components/CategoryList";
 import ProductCard from "./components/ProductCard";
 
+import productsData from "./data/products";
+
 function App() {
-  const [products, setProducts] = useState([]);
-  const [status, setStatus] = useState("Đang tải...");
   const [keyword, setKeyword] = useState("");
+  const [cartItems, setCartItems] = useState([]);
+  const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    fetch("https://fakestoreapi.com/products")
-      .then(res => {
-        if (!res.ok) throw new Error("Máy chủ trả về lỗi " + res.status);
-        return res.json();
-      })
-      .then(data => {
-        setProducts(data);
-        setStatus("");
-      })
-      .catch(err => setStatus("Lỗi: " + err.message));
-  }, []);
+  // Lọc sản phẩm
+  const filteredProducts = productsData.filter((product) =>
+    product.title.toLowerCase().includes(keyword.toLowerCase())
+  );
 
-  const filtered = products.filter(p =>
-    p.title.toLowerCase().includes(keyword.toLowerCase())
+  // Tổng số lượng sản phẩm trong giỏ
+  const cartCount = cartItems.reduce(
+    (total, item) => total + item.quantity,
+    0
+  );
+
+  // Định dạng tiền Việt Nam
+  const formatPrice = (price) =>
+    new Intl.NumberFormat("vi-VN", {
+      style: "currency",
+      currency: "VND",
+    }).format(price);
+
+  // Thêm sản phẩm vào giỏ
+  const handleAddToCart = (product) => {
+    setCartItems((previousItems) => {
+      const existingItem = previousItems.find(
+        (item) => item.id === product.id
+      );
+
+      if (existingItem) {
+        return previousItems.map((item) =>
+          item.id === product.id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      }
+
+      return [...previousItems, { ...product, quantity: 1 }];
+    });
+
+    setMessage(`Đã thêm "${product.title}" vào giỏ hàng!`);
+
+    setTimeout(() => {
+      setMessage("");
+    }, 2500);
+  };
+
+  // Tăng số lượng
+  const increaseQuantity = (id) => {
+    setCartItems((previousItems) =>
+      previousItems.map((item) =>
+        item.id === id
+          ? { ...item, quantity: item.quantity + 1 }
+          : item
+      )
+    );
+  };
+
+  // Giảm số lượng
+  const decreaseQuantity = (id) => {
+    setCartItems((previousItems) =>
+      previousItems
+        .map((item) =>
+          item.id === id
+            ? { ...item, quantity: item.quantity - 1 }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
+  };
+
+  // Xóa một sản phẩm
+  const removeFromCart = (id) => {
+    setCartItems((previousItems) =>
+      previousItems.filter((item) => item.id !== id)
+    );
+  };
+
+  // Xóa toàn bộ giỏ hàng
+  const clearCart = () => {
+    setCartItems([]);
+  };
+
+  // Tính tổng tiền
+  const totalPrice = cartItems.reduce(
+    (total, item) => total + item.price * item.quantity,
+    0
   );
 
   return (
-    <div>
-      <h1>Cửa hàng</h1>
-      <input
-        value={keyword}
-        onChange={e => setKeyword(e.target.value)}
-        placeholder="Tìm sản phẩm..."
+    <div className="app">
+      <Header
+        keyword={keyword}
+        setKeyword={setKeyword}
+        cartCount={cartCount}
+        cartItems={cartItems}
+        increaseQuantity={increaseQuantity}
+        decreaseQuantity={decreaseQuantity}
+        removeFromCart={removeFromCart}
+        totalPrice={totalPrice}
       />
-      <p>{status}</p>
-      <div className="grid">
-        {filtered.map(p => (
-          <ProductCard key={p.id} product={p} />
-        ))}
-      </div>
+
+      <HeroBanner />
+
+      <CategoryList />
+
+      {/* DANH SÁCH SẢN PHẨM */}
+      <main className="container" id="products">
+        <h2>Sản phẩm nổi bật</h2>
+
+        <p className="product-result">
+          Tìm thấy {filteredProducts.length} sản phẩm
+        </p>
+
+        <div className="grid">
+          {filteredProducts.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              onAddToCart={handleAddToCart}
+            />
+          ))}
+        </div>
+
+        {filteredProducts.length === 0 && (
+          <p className="empty-message">
+            Không tìm thấy sản phẩm phù hợp.
+          </p>
+        )}
+      </main>
+
+      {/* THÔNG BÁO */}
+      {message && (
+        <div className="cart-message">
+          {message}
+        </div>
+      )}
     </div>
   );
 }

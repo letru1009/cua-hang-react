@@ -1,16 +1,17 @@
-# React + Vite
+# HairCare.vn
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Website cửa hàng dầu gội và sản phẩm chăm sóc tóc, làm bằng React và Vite.
 
-Currently, two official plugins are available:
+## Tính năng
+- Hiển thị danh sách sản phẩm từ API
+- Tìm kiếm sản phẩm
+- Giao diện responsive
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Công nghệ
+React, Vite, JavaScript
 
-## React Compiler
+## Cách chạy
+npm install
+npm run dev
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Điều mình học được
