@@ -40,7 +40,7 @@ function HeroBanner() {
 
       <div className="hero-image">
   <img
-    src="public/images/dầu gội.jpg"
+    src="/images/dau-goi.jpg"
     alt="dầu gội"
   />
 </div>
