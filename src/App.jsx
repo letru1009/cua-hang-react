@@ -9,6 +9,7 @@ import productsData from "./data/products";
 
 function App() {
   const [keyword, setKeyword] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
   const [cartItems, setCartItems] = useState([]);
   const [message, setMessage] = useState("");
 
@@ -23,9 +24,15 @@ function App() {
     paymentMethod: "cod",
   });
 
-  const filteredProducts = productsData.filter((product) =>
-    product.title.toLowerCase().includes(keyword.toLowerCase())
-  );
+  const filteredProducts = productsData.filter((product) => {
+    const matchesKeyword = product.title
+      .toLowerCase()
+      .includes(keyword.toLowerCase());
+    const matchesCategory =
+      !selectedCategory || product.category === selectedCategory;
+
+    return matchesKeyword && matchesCategory;
+  });
 
   const cartCount = cartItems.reduce(
     (total, item) => total + item.quantity,
@@ -139,6 +146,21 @@ function App() {
     setOrderSuccess(false);
   };
 
+  const handleCategorySelect = (categoryName) => {
+    setSelectedCategory(categoryName);
+    setKeyword("");
+    setMessage("");
+
+    document
+      .getElementById("products")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const handleShowAllProducts = () => {
+    setSelectedCategory("");
+    setKeyword("");
+  };
+
   return (
     <div className="app">
       <Header
@@ -155,10 +177,29 @@ function App() {
 
       <HeroBanner />
 
-      <CategoryList />
+      <CategoryList
+        selectedCategory={selectedCategory}
+        onSelectCategory={handleCategorySelect}
+      />
 
       <main className="container" id="products">
-        <h2>Sản phẩm nổi bật</h2>
+        <div className="products-heading">
+          <h2>
+            {selectedCategory
+              ? `Sản phẩm ${selectedCategory}`
+              : "Sản phẩm nổi bật"}
+          </h2>
+
+          {selectedCategory && (
+            <button
+              type="button"
+              className="category-reset"
+              onClick={handleShowAllProducts}
+            >
+              Xem tất cả
+            </button>
+          )}
+        </div>
 
         {message && (
           <p role="status" style={{ color: "#268044" }}>
@@ -176,7 +217,11 @@ function App() {
               />
             ))
           ) : (
-            <p>Không tìm thấy sản phẩm phù hợp.</p>
+            <p className="empty-message">
+              {selectedCategory && keyword === ""
+                ? "Chưa có sản phẩm trong danh mục này."
+                : "Không tìm thấy sản phẩm phù hợp."}
+            </p>
           )}
         </div>
       </main>

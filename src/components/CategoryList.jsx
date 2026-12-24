@@ -38,7 +38,10 @@ const categories = [
   },
 ];
 
-function CategoryList() {
+function CategoryList({
+  selectedCategory,
+  onSelectCategory,
+}) {
   return (
     <section className="category-section" id="categories">
       <div className="section-heading">
@@ -50,26 +53,53 @@ function CategoryList() {
       </div>
 
       <div className="category-grid">
-        {categories.map((category) => (
-          <div className="category-card" key={category.id}>
-            <div className="category-image">
-              <img
-                src={category.image}
-                alt={category.name}
-                loading="lazy"
-                onError={(event) => {
-                  event.currentTarget.style.display = "none";
-                }}
-              />
-            </div>
+        {categories.map((category) => {
+          const isSelected =
+            selectedCategory === category.name;
 
-            <div className="category-info">
-              <h3>{category.name}</h3>
-              <p>{category.description}</p>
-              <span>Khám phá →</span>
-            </div>
-          </div>
-        ))}
+          return (
+            <article
+              className={`category-card ${
+                isSelected ? "is-active" : ""
+              }`}
+              key={category.id}
+            >
+              <button
+                type="button"
+                className="category-card-button"
+                aria-label={`Xem sản phẩm ${category.name}`}
+                aria-pressed={isSelected}
+                onClick={() =>
+                  onSelectCategory?.(category.name)
+                }
+              >
+                <span className="category-image">
+                  <img
+                    src={category.image}
+                    alt={category.name}
+                    loading="lazy"
+                    onError={(event) => {
+                      event.currentTarget.style.display =
+                        "none";
+                    }}
+                  />
+                </span>
+
+                <span className="category-info">
+                  <span className="category-name">
+                    {category.name}
+                  </span>
+                  <span className="category-description">
+                    {category.description}
+                  </span>
+                  <span className="category-action">
+                    Khám phá →
+                  </span>
+                </span>
+              </button>
+            </article>
+          );
+        })}
       </div>
     </section>
   );
