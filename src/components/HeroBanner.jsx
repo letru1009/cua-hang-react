@@ -1,6 +1,6 @@
 function HeroBanner() {
   const handleExplore = () => {
-    document.getElementById("products")?.scrollIntoView({
+    document.getElementById("categories")?.scrollIntoView({
       behavior: "smooth",
     });
   };
@@ -27,7 +27,7 @@ function HeroBanner() {
           className="hero-button"
           onClick={handleExplore}
         >
-          Khám phá sản phẩm →
+          Khám phá danh mục sản phẩm →
         </button>
 
         <div className="hero-features">
